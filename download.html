@@ -78,6 +78,7 @@
     <p id="tutorial-status" role="status" style="font-size:14px;color:#bbb;line-height:1.7"></p>
   </form>
 </section>
+<script src="assets/download-tracking.js"></script>
 <script>
 // ===== CONFIG（James 建好 Google 表單後填這幾個值）=====
 // 1) FORM_ACTION：表單的 formResponse 端點（FatSub 下載名單，2026-06-29 接好）
@@ -100,6 +101,7 @@ const TRACK_REVISIT = true;
 const MAC_URL = 'https://github.com/james594007-bit/fatsub-updates/releases/latest/download/FatSub-arm64.dmg';
 const WIN_URL = 'https://github.com/james594007-bit/fatsub-updates/releases/latest/download/FatSub-Setup.exe';
 const FALLBACK = 'https://fathub.tw/fatsub/';
+const tracking = window.fatsubDownloadTracking?.('github-download', FORM_ACTION);
 
 const ua = navigator.userAgent;
 const platform = navigator.platform || '';
@@ -133,9 +135,9 @@ function report(email, source, tutorialChoice) {
   // 選擇與告知版本隨既有來源欄一起保存；時間由 Google 表單記錄。
   const recordedSource = typeof tutorialChoice === 'boolean'
     ? source + '|tutorial=' + (tutorialChoice ? 'yes' : 'no') + '|notice=fatsub-tutorial-v1-20261016|page=github-download'
-    : source;
+    : (tracking?.source(source) ?? source);
   if (SOURCE_ENTRY) body.append(SOURCE_ENTRY, recordedSource);
-  return fetch(FORM_ACTION, { method: 'POST', mode: 'no-cors', body });
+  return fetch(FORM_ACTION, { method: 'POST', mode: 'no-cors', keepalive: true, body });
 }
 
 // 靜默記一筆「到達下載頁」。沒有這個,只看得到「有人來官網、但沒人留信箱」,
@@ -145,17 +147,20 @@ if (SOURCE_ENTRY) {
   try {
     const b = new URLSearchParams();
     b.append(EMAIL_ENTRY, 'arrive@fatsub.internal');
-    b.append(SOURCE_ENTRY, '到達');
+    b.append(SOURCE_ENTRY, tracking?.source('到達') ?? '到達');
     if (PLATFORM_ENTRY) b.append(PLATFORM_ENTRY, osKey);
-    fetch(FORM_ACTION, { method: 'POST', mode: 'no-cors', body: b }).catch(() => {});
+    fetch(FORM_ACTION, { method: 'POST', mode: 'no-cors', keepalive: true, body: b }).catch(() => {});
   } catch (e) {}
 }
 
 document.getElementById('detected').textContent = platformName;
 document.getElementById('mac-link').href = MAC_URL;
 document.getElementById('win-link').href = WIN_URL;
+document.getElementById('mac-link').addEventListener('click', () => tracking?.countDownload('mac', 'manual'));
+document.getElementById('win-link').addEventListener('click', () => tracking?.countDownload('win', 'manual'));
 
-function triggerDownload() {
+function triggerDownload(action = 'auto') {
+  tracking?.countDownload(osKey, action);
   const a = document.createElement('a');
   a.href = targetUrl;
   a.rel = 'noopener';
@@ -183,7 +188,7 @@ function startDownload() {
       document.getElementById('manual-title').textContent = '其他選項:';
       const retry = document.getElementById('retry-btn');
       retry.style.display = 'inline-block';
-      retry.onclick = triggerDownload;
+      retry.onclick = () => triggerDownload('retry');
     }, 1500);
   }
 }
@@ -227,7 +232,7 @@ if (REMEMBER && localStorage.getItem('fatsub_email_submitted') === '1') {
   // 靜默補送一筆「回訪」，只為了把重複下載從新用戶數裡分出來。失敗就算了，不擋下載。
   if (TRACK_REVISIT && SOURCE_ENTRY) {
     const known = localStorage.getItem('fatsub_email') || '';
-    if (known) { try { report(known, '回訪'); } catch (e) {} }
+    if (known) { try { report(known, '回訪').catch(() => {}); } catch (e) {} }
   }
   passGate();
 } else {

@@ -11,7 +11,7 @@ window.fatsubDownloadTracking = function (page, formAction) {
   let entry = 'unknown';
   if (page === 'github-update' && params.get('entry') === 'app-update') entry = 'app-update';
   else if (campaign.size) entry = 'campaign';
-  else if (referrerHost === 'fathub.tw' || referrerHost === 'www.fathub.tw') entry = 'fathub';
+  else if (params.get('entry') === 'fathub' || referrerHost === 'fathub.tw' || referrerHost === 'www.fathub.tw') entry = 'fathub';
 
   const metadata = ['page=' + page, 'entry=' + entry];
   for (const [key, value] of campaign) metadata.push(key + '=' + value);

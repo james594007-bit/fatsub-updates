@@ -1,5 +1,5 @@
 {
-  "version": "1.3.4",
-  "message": "v1.3.4 Mac 舊系統啟動修正\n\n🎯 macOS 14 開不起來的問題\n上一版在 macOS 14(Sonoma)的 Mac 上,左下角會一直顯示「離線」,沒辦法開始辨識。這次修好了,macOS 14 以上都能正常使用。\n\n📌 Windows 用戶\n這次是 Mac 專屬修正,Windows 版功能和上一版相同,只是把版本號對齊。不急的話可以等下一版再一起更新。\n\n開啟軟體點「更新」,或到下載頁取得最新版。",
-  "download": "https://james594007-bit.github.io/fatsub-updates/update.html"
+  "version": "1.4.0",
+  "message": "FatSub v1.4：中英字幕翻譯、片頭對位與短缺口改善\n\n中翻英和英翻繁中可使用你自己的 Google Cloud 金鑰，保留字幕時間碼。這版也改善了片頭字幕對位、短缺口補齊與時間軸操作。\n\n點「前往下載」選擇你的系統安裝檔。",
+  "download": "https://james594007-bit.github.io/fatsub-updates/update.html?entry=app-update"
 }
